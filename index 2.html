@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Invitation d’anniversaire</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1a1020;--card:#2a1a33;--gold:#f0c46c;--text:#fbf3e4;--soft:#cdb9d6}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{background:radial-gradient(circle at top,#3b2148,var(--bg));color:var(--text);font-family:'Poppins',Arial,sans-serif;text-align:center;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+h1,h2{font-family:'Playfair Display',Georgia,serif;color:var(--gold)}
+.screen{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 20px}
+#invitation{display:none;padding:28px 20px 60px;max-width:480px;margin:0 auto}
+.btn{background:var(--gold);color:#2a1a33;border:0;border-radius:40px;padding:16px 34px;font-size:1.05rem;font-weight:500;font-family:inherit;margin-top:28px}
+.btn:active{transform:scale(.97)}
+.photo{width:100%;max-height:420px;object-fit:cover;border-radius:18px;border:3px solid var(--gold);margin:18px 0}
+.line{opacity:0;transform:translateY(12px);transition:all .9s;margin:12px 0;line-height:1.6;color:var(--soft)}
+.line.show{opacity:1;transform:none}
+.line.big{font-family:'Playfair Display',Georgia,serif;font-size:2rem;color:var(--gold)}
+.info{background:var(--card);border-radius:16px;padding:18px;margin:22px 0}
+form{background:var(--card);border-radius:16px;padding:20px;text-align:left;margin-top:30px}
+label{display:block;margin:14px 0 6px;font-size:.9rem;color:var(--soft)}
+input,textarea,select{width:100%;padding:13px;border-radius:10px;border:1px solid #5a3f68;background:#1a1020;color:var(--text);font-size:1rem;font-family:inherit}
+textarea{min-height:90px}
+.mute{position:fixed;top:calc(12px + env(safe-area-inset-top));right:14px;background:var(--card);color:var(--gold);border:1px solid var(--gold);border-radius:50%;width:44px;height:44px;font-size:1.2rem;display:none;z-index:5}
+</style>
+</head>
+<body>
+
+<div class="screen" id="cover">
+  <p style="color:var(--soft)">🎉 Tu es invité(e) 🎉</p>
+  <h1 id="coverTitle" style="font-size:2.3rem;margin-top:14px"></h1>
+  <button class="btn" id="openBtn">Voir l’invitation</button>
+</div>
+
+<button class="mute" id="muteBtn" aria-label="Musique">🔊</button>
+<audio id="music" src="musique.mp3" loop preload="auto"></audio>
+
+<div id="invitation">
+  <h2 id="title" style="font-size:2rem"></h2>
+  <img class="photo" id="photo1" src="photo1.jpg" alt="" onerror="this.style.display='none'">
+  <div id="lines"></div>
+  <img class="photo" id="photo2" src="photo2.jpg" alt="" onerror="this.style.display='none'">
+  <div class="info" id="info"></div>
+
+  <form id="rsvp">
+    <h2 style="font-size:1.4rem;text-align:center">Confirme ta présence</h2>
+    <label for="nom">Ton nom</label>
+    <input id="nom" required placeholder="Ex. Marie">
+    <label for="mot">Ton petit mot</label>
+    <textarea id="mot" placeholder="J’ai hâte d’être là !"></textarea>
+    <label for="role">Je signe en tant que</label>
+    <select id="role">
+      <option>Ami(e)</option>
+      <option>Famille</option>
+      <option>Collègue</option>
+      <option>Voisin(e)</option>
+      <option>Autre</option>
+    </select>
+    <div style="text-align:center"><button class="btn" type="submit">Confirmer sur WhatsApp</button></div>
+  </form>
+</div>
+
+<script>
+/* ====== À MODIFIER ====== */
+var CONFIG = {
+  prenom: "Prénom",
+  age: "30 ans",
+  date: "Samedi 20 décembre 2026 à 19h",
+  lieu: "Adresse du lieu",
+  whatsapp: "33600000000", // numéro avec indicatif, sans + ni espaces
+  message: [
+    "Un an de plus, et une raison de plus de faire la fête !",
+    "Je serais très heureux(se) de t’avoir à mes côtés pour célébrer ce moment.",
+    "Viens avec ta bonne humeur, on s’occupe du reste."
+  ]
+};
+/* ======================== */
+
+var music = document.getElementById('music');
+var muteBtn = document.getElementById('muteBtn');
+document.getElementById('coverTitle').textContent = "Anniversaire de " + CONFIG.prenom;
+document.getElementById('title').textContent = CONFIG.prenom + " fête ses " + CONFIG.age;
+document.getElementById('info').innerHTML = "📅 " + CONFIG.date + "<br>📍 " + CONFIG.lieu;
+
+var box = document.getElementById('lines');
+CONFIG.message.forEach(function(t, i){
+  var p = document.createElement('p');
+  p.className = 'line' + (i === 0 ? ' big' : '');
+  p.textContent = t;
+  box.appendChild(p);
+});
+
+document.getElementById('openBtn').onclick = function(){
+  document.getElementById('cover').style.display = 'none';
+  document.getElementById('invitation').style.display = 'block';
+  muteBtn.style.display = 'block';
+  try { music.volume = 0.7; music.play(); } catch(e){}
+  var lines = document.querySelectorAll('.line');
+  lines.forEach(function(l, i){ setTimeout(function(){ l.classList.add('show'); }, 800 + i * 2800); });
+};
+
+muteBtn.onclick = function(){
+  if (music.paused){ music.play(); muteBtn.textContent = '🔊'; }
+  else { music.pause(); muteBtn.textContent = '🔇'; }
+};
+
+document.getElementById('rsvp').onsubmit = function(e){
+  e.preventDefault();
+  var nom = document.getElementById('nom').value.trim();
+  var mot = document.getElementById('mot').value.trim();
+  var role = document.getElementById('role').value;
+  var msg = "Bonjour ! Je confirme ma présence à ton anniversaire 🎉\n\n" +
+            (mot ? "« " + mot + " »\n\n" : "") +
+            "Signé : " + nom + " (" + role + ")";
+  window.location.href = "https://wa.me/" + CONFIG.whatsapp + "?text=" + encodeURIComponent(msg);
+};
+</script>
+</body>
+</html>
